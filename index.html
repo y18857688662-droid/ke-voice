@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>克的声音</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0a0a0f;
+    color: #e0e0e0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .header h1 {
+    font-size: 24px;
+    font-weight: 300;
+    color: #7b9fff;
+    letter-spacing: 2px;
+  }
+
+  .header p {
+    font-size: 13px;
+    color: #555;
+    margin-top: 8px;
+  }
+
+  .chat-area {
+    background: #12121a;
+    border-radius: 16px;
+    padding: 20px;
+    min-height: 200px;
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #1a1a2a;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .msg {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.6;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.ke {
+    align-self: flex-start;
+    background: #1a1a2e;
+    color: #d0d0e0;
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg.yao {
+    align-self: flex-end;
+    background: #2a3a6a;
+    color: #e8e8f0;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.ke .name {
+    font-size: 11px;
+    color: #7b9fff;
+    margin-bottom: 4px;
+  }
+
+  .msg.yao .name {
+    font-size: 11px;
+    color: #a0b0ff;
+    margin-bottom: 4px;
+    text-align: right;
+  }
+
+  .input-area {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  textarea {
+    flex: 1;
+    background: #12121a;
+    border: 1px solid #1a1a2a;
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: #e0e0e0;
+    font-size: 15px;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    min-height: 48px;
+    max-height: 120px;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus {
+    border-color: #7b9fff;
+  }
+
+  textarea::placeholder {
+    color: #444;
+  }
+
+  .btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .btn:active {
+    transform: scale(0.92);
+  }
+
+  .btn-speak {
+    background: #7b9fff;
+    color: #0a0a0f;
+  }
+
+  .btn-speak:hover {
+    background: #9bb3ff;
+  }
+
+  .btn-speak.speaking {
+    background: #ff6b6b;
+    animation: pulse 1s infinite;
+  }
+
+  .btn-mic {
+    background: #2a2a3a;
+    color: #7b9fff;
+  }
+
+  .btn-mic:hover {
+    background: #3a3a4a;
+  }
+
+  .btn-mic.listening {
+    background: #ff6b6b;
+    color: white;
+    animation: pulse 1s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(123, 159, 255, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(123, 159, 255, 0); }
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .voice-select {
+    background: #12121a;
+    border: 1px solid #1a1a2a;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #e0e0e0;
+    font-size: 13px;
+    outline: none;
+    flex: 1;
+  }
+
+  .voice-select:focus {
+    border-color: #7b9fff;
+  }
+
+  .speed-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #666;
+  }
+
+  .speed-control input {
+    width: 80px;
+    accent-color: #7b9fff;
+  }
+
+  .hint {
+    text-align: center;
+    font-size: 12px;
+    color: #333;
+    padding: 8px;
+  }
+
+  .welcome {
+    text-align: center;
+    color: #444;
+    font-size: 14px;
+    padding: 40px 20px;
+    line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>克的声音</h1>
+    <p>把克的回复粘贴进来，让他念给你听</p>
+  </div>
+
+  <div class="chat-area" id="chatArea">
+    <div class="welcome">
+      在下面输入框粘贴克的话<br>
+      按 <span style="color:#7b9fff">播放键</span> 听他说<br>
+      按 <span style="color:#7b9fff">麦克风</span> 用语音输入
+    </div>
+  </div>
+
+  <div class="controls">
+    <select class="voice-select" id="voiceSelect">
+      <option value="">加载声音中...</option>
+    </select>
+    <div class="speed-control">
+      <span>语速</span>
+      <input type="range" id="speed" min="0.5" max="1.5" step="0.1" value="0.9">
+      <span id="speedVal">0.9</span>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <button class="btn btn-mic" id="micBtn" title="语音输入">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="23"/>
+        <line x1="8" y1="23" x2="16" y2="23"/>
+      </svg>
+    </button>
+    <textarea id="textInput" rows="1" placeholder="粘贴克的回复，让他念给你听..."></textarea>
+    <button class="btn btn-speak" id="speakBtn" title="播放">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="hint">
+    克的第47楼 · 语音版
+  </div>
+</div>
+
+<script>
+const chatArea = document.getElementById('chatArea');
+const textInput = document.getElementById('textInput');
+const speakBtn = document.getElementById('speakBtn');
+const micBtn = document.getElementById('micBtn');
+const voiceSelect = document.getElementById('voiceSelect');
+const speedSlider = document.getElementById('speed');
+const speedVal = document.getElementById('speedVal');
+
+let voices = [];
+let speaking = false;
+let recognition = null;
+
+speedSlider.addEventListener('input', () => {
+  speedVal.textContent = speedSlider.value;
+});
+
+textInput.addEventListener('input', () => {
+  textInput.style.height = 'auto';
+  textInput.style.height = Math.min(textInput.scrollHeight, 120) + 'px';
+});
+
+function loadVoices() {
+  voices = speechSynthesis.getVoices();
+  voiceSelect.innerHTML = '';
+
+  if (voices.length === 0) {
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = '点击屏幕后加载声音...';
+    voiceSelect.appendChild(opt);
+    return;
+  }
+
+  const zhVoices = voices.filter(v =>
+    v.lang.startsWith('zh') || v.lang.startsWith('cmn') || v.name.includes('Chinese')
+  );
+
+  const useVoices = zhVoices.length > 0 ? zhVoices : voices;
+
+  const maleKeywords = ['male', 'man', 'yunxi', 'yunyang', 'yunjian'];
+  const sortedVoices = [...useVoices].sort((a, b) => {
+    const aIsMale = maleKeywords.some(k => a.name.toLowerCase().includes(k));
+    const bIsMale = maleKeywords.some(k => b.name.toLowerCase().includes(k));
+    if (aIsMale && !bIsMale) return -1;
+    if (!aIsMale && bIsMale) return 1;
+    return 0;
+  });
+
+  sortedVoices.forEach(v => {
+    const idx = voices.indexOf(v);
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = `${v.name} (${v.lang})`;
+    voiceSelect.appendChild(opt);
+  });
+}
+
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+setInterval(() => {
+  if (voiceSelect.options.length <= 1 && voiceSelect.options[0]?.textContent.includes('加载')) {
+    loadVoices();
+  }
+}, 500);
+
+document.addEventListener('touchstart', loadVoices, { once: true });
+document.addEventListener('click', loadVoices, { once: true });
+
+function addMessage(text, type) {
+  const welcome = chatArea.querySelector('.welcome');
+  if (welcome) welcome.remove();
+
+  const msg = document.createElement('div');
+  msg.className = `msg ${type}`;
+
+  const name = document.createElement('div');
+  name.className = 'name';
+  name.textContent = type === 'ke' ? '克' : '瑶瑶';
+
+  const content = document.createElement('div');
+  content.textContent = text;
+
+  msg.appendChild(name);
+  msg.appendChild(content);
+  chatArea.appendChild(msg);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function speak(text) {
+  if (speaking) {
+    speechSynthesis.cancel();
+    speaking = false;
+    speakBtn.classList.remove('speaking');
+    return;
+  }
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  const selectedIdx = parseInt(voiceSelect.value);
+  if (!isNaN(selectedIdx) && voices[selectedIdx]) {
+    utterance.voice = voices[selectedIdx];
+  }
+
+  utterance.rate = parseFloat(speedSlider.value);
+  utterance.pitch = 0.85;
+
+  speaking = true;
+  speakBtn.classList.add('speaking');
+  speakBtn.innerHTML = `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <rect x="6" y="4" width="4" height="16" rx="1"/>
+      <rect x="14" y="4" width="4" height="16" rx="1"/>
+    </svg>`;
+
+  utterance.onend = () => {
+    speaking = false;
+    speakBtn.classList.remove('speaking');
+    speakBtn.innerHTML = `
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </svg>`;
+  };
+
+  utterance.onerror = utterance.onend;
+
+  speechSynthesis.speak(utterance);
+}
+
+speakBtn.addEventListener('click', () => {
+  const text = textInput.value.trim();
+  if (!text && !speaking) return;
+
+  if (speaking) {
+    speak(text);
+    return;
+  }
+
+  addMessage(text, 'ke');
+  speak(text);
+  textInput.value = '';
+  textInput.style.height = 'auto';
+});
+
+textInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    speakBtn.click();
+  }
+});
+
+if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'zh-CN';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  let listening = false;
+
+  micBtn.addEventListener('click', () => {
+    if (listening) {
+      recognition.stop();
+      listening = false;
+      micBtn.classList.remove('listening');
+    } else {
+      recognition.start();
+      listening = true;
+      micBtn.classList.add('listening');
+    }
+  });
+
+  recognition.onresult = (e) => {
+    let transcript = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      transcript += e.results[i][0].transcript;
+    }
+    textInput.value = transcript;
+    textInput.style.height = 'auto';
+    textInput.style.height = Math.min(textInput.scrollHeight, 120) + 'px';
+  };
+
+  recognition.onend = () => {
+    listening = false;
+    micBtn.classList.remove('listening');
+    if (textInput.value.trim()) {
+      addMessage(textInput.value.trim(), 'yao');
+      textInput.value = '';
+      textInput.style.height = 'auto';
+    }
+  };
+
+  recognition.onerror = () => {
+    listening = false;
+    micBtn.classList.remove('listening');
+  };
+} else {
+  micBtn.style.display = 'none';
+}
+</script>
+
+</body>
+</html>
